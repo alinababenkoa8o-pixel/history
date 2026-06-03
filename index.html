@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажер з Історії України — НМТ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --gold: #f5c842;
+    --gold2: #e8a30a;
+    --blue: #3b82f6;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #e8edf5;
+    --muted: #8fa3bf;
+    --accent: #60a5fa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(59,130,246,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 80%, rgba(245,200,66,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 32px 0 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #000;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 5px 14px;
+    border-radius: 99px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  header h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(22px, 5vw, 36px);
+    font-weight: 900;
+    line-height: 1.15;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+  header p { color: var(--muted); font-size: 14px; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    flex: 1;
+    min-width: 100px;
+    text-align: center;
+  }
+  .stat-pill .val {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    display: block;
+  }
+  .stat-pill .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-pill.score .val { color: var(--gold); }
+  .stat-pill.correct .val { color: var(--green); }
+  .stat-pill.wrong .val { color: var(--red); }
+  .stat-pill.streak .val { color: var(--accent); }
+
+  /* TOPIC SELECTOR */
+  #screen-home { animation: fadeIn 0.4s ease; }
+  .section-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .mode-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .mode-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(59,130,246,0.15); }
+  .mode-card.active { border-color: var(--gold); background: rgba(245,200,66,0.07); }
+  .mode-card .icon { font-size: 28px; margin-bottom: 8px; }
+  .mode-card .name { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .mode-card .desc { font-size: 12px; color: var(--muted); }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .topic-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .topic-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .topic-btn.selected { border-color: var(--gold); background: rgba(245,200,66,0.07); }
+  .topic-btn .num {
+    display: block;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 9px;
+    color: var(--gold);
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+  .topic-btn .title-text { font-weight: 500; }
+
+  .select-all-row {
+    display: flex; gap: 10px; margin-bottom: 16px; align-items: center;
+  }
+  .link-btn {
+    background: none; border: none; color: var(--accent); cursor: pointer;
+    font-size: 13px; text-decoration: underline; padding: 0;
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(245,200,66,0.35); }
+  .start-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* QUIZ SCREEN */
+  #screen-quiz { display: none; animation: fadeIn 0.4s ease; }
+  #screen-quiz.active { display: block; }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+  .topic-label {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .quit-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .quit-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .progress-bar-wrap {
+    background: var(--card);
+    border-radius: 99px;
+    height: 6px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--accent));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .q-meta {
+    font-size: 11px;
+    color: var(--gold);
+    font-family: 'Unbounded', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .q-text {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media(max-width: 560px) { .options-grid { grid-template-columns: 1fr; } }
+
+  .opt-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.4;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s;
+    position: relative;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(59,130,246,0.07); }
+  .opt-btn.correct { border-color: var(--green); background: rgba(34,197,94,0.1); color: #86efac; }
+  .opt-btn.wrong { border-color: var(--red); background: rgba(239,68,68,0.1); color: #fca5a5; }
+  .opt-btn:disabled { cursor: not-allowed; }
+  .opt-letter {
+    display: inline-block;
+    width: 22px; height: 22px;
+    line-height: 22px;
+    text-align: center;
+    background: var(--border);
+    border-radius: 6px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .opt-btn.correct .opt-letter { background: var(--green); color: #000; }
+  .opt-btn.wrong .opt-letter { background: var(--red); color: #fff; }
+
+  /* EXPLANATION */
+  .explanation-box {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .explanation-box.show { display: block; animation: slideDown 0.3s ease; }
+  .explanation-box strong { color: var(--gold); }
+
+  .next-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+    margin-top: 16px;
+    letter-spacing: 0.5px;
+  }
+  .next-btn.show { display: block; animation: fadeIn 0.3s ease; }
+  .next-btn:hover { background: #2563eb; transform: translateY(-1px); }
+
+  /* LOADING */
+  .loading-box {
+    text-align: center;
+    padding: 48px 24px;
+  }
+  .spinner {
+    width: 44px; height: 44px;
+    border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  .loading-text { color: var(--muted); font-size: 14px; }
+
+  /* RESULT SCREEN */
+  #screen-result { display: none; animation: fadeIn 0.4s ease; }
+  #screen-result.active { display: block; }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 32px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .result-emoji { font-size: 64px; margin-bottom: 16px; }
+  .result-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--gold), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .result-sub { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+  .result-score-big {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .result-score-label { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+
+  .result-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .result-actions button {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+  .btn-retry { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #000; }
+  .btn-retry:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,200,66,0.3); }
+  .btn-home { background: var(--card); color: var(--text); border: 1px solid var(--border) !important; border: none; }
+  .btn-home:hover { border-color: var(--accent) !important; transform: translateY(-2px); }
+
+  /* FLASHCARD MODE */
+  .flashcard {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 28px;
+    text-align: center;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    margin-bottom: 16px;
+    perspective: 1000px;
+  }
+  .flashcard:hover { border-color: var(--accent); }
+  .flashcard .flip-hint {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+  .flashcard-front, .flashcard-back { transition: opacity 0.3s; }
+  .flashcard-back { display: none; }
+  .flashcard-back.visible { display: block; }
+  .flashcard-front.hidden { display: none; }
+  .card-q-label {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .card-q-text { font-size: 20px; font-weight: 600; line-height: 1.5; }
+  .card-a-text {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .fc-actions { display: flex; gap: 10px; margin-bottom: 16px; }
+  .fc-btn {
+    flex: 1; padding: 12px; border-radius: 10px;
+    font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s; border: none;
+  }
+  .fc-know { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3) !important; border: none; }
+  .fc-know:hover { background: rgba(34,197,94,0.25); }
+  .fc-dontknow { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25) !important; border: none; }
+  .fc-dontknow:hover { background: rgba(239,68,68,0.22); }
+
+  /* TIMELINE MODE */
+  .timeline-wrap { margin-bottom: 20px; }
+  .tl-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.2s;
+  }
+  .tl-year {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    min-width: 80px;
+  }
+  .tl-event { font-size: 14px; line-height: 1.5; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pop { 0%{transform:scale(0.9);opacity:0} 60%{transform:scale(1.05)} 100%{transform:scale(1);opacity:1} }
+  .pop { animation: pop 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+
+  /* ERROR */
+  .error-box {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    color: #fca5a5;
+    font-size: 14px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .error-box.show { display: block; }
+
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HOME SCREEN -->
+  <div id="screen-home">
+    <header>
+      <div class="badge">🇺🇦 НМТ підготовка</div>
+      <h1>Тренажер з Історії України</h1>
+      <p>Конспект «Вся історія на НМТ» — Turbo ZNO</p>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-pill score"><span class="val" id="total-score">0</span><span class="lbl">Балів</span></div>
+      <div class="stat-pill correct"><span class="val" id="total-correct">0</span><span class="lbl">Правильно</span></div>
+      <div class="stat-pill wrong"><span class="val" id="total-wrong">0</span><span class="lbl">Невірно</span></div>
+      <div class="stat-pill streak"><span class="val" id="best-streak">0</span><span class="lbl">Серія</span></div>
+    </div>
+
+    <p class="section-title">Режим тренування</p>
+    <div class="mode-grid">
+      <div class="mode-card active" data-mode="quiz" onclick="selectMode('quiz')">
+        <div class="icon">🧠</div>
+        <div class="name">Тест</div>
+        <div class="desc">4 варіанти відповіді, пояснення</div>
+      </div>
+      <div class="mode-card" data-mode="flashcard" onclick="selectMode('flashcard')">
+        <div class="icon">🃏</div>
+        <div class="name">Картки</div>
+        <div class="desc">Флеш-картки питання–відповідь</div>
+      </div>
+      <div class="mode-card" data-mode="timeline" onclick="selectMode('timeline')">
+        <div class="icon">📅</div>
+        <div class="name">Хронологія</div>
+        <div class="desc">Дати та події обраної теми</div>
+      </div>
+    </div>
+
+    <p class="section-title">Оберіть теми</p>
+    <div class="select-all-row">
+      <button class="link-btn" onclick="selectAllTopics()">Обрати всі</button>
+      <button class="link-btn" onclick="clearTopics()">Зняти вибір</button>
+    </div>
+    <div class="topic-grid" id="topic-grid"></div>
+
+    <div class="divider"></div>
+
+    <button class="start-btn" id="start-btn" onclick="startSession()" disabled>
+      Почати тренування
+    </button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="screen-quiz">
+    <div class="quiz-header">
+      <div class="topic-label" id="q-topic-label">Тема</div>
+      <button class="quit-btn" onclick="quitToHome()">✕ Вийти</button>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <!-- QUIZ MODE -->
+    <div id="quiz-mode-content">
+      <div id="loading-box" class="loading-box">
+        <div class="spinner"></div>
+        <div class="loading-text" id="loading-text">Генерую питання...</div>
+      </div>
+      <div id="error-box" class="error-box"></div>
+      <div id="question-area" style="display:none">
+        <div class="question-card">
+          <div class="q-meta" id="q-meta">Питання 1/10</div>
+          <div class="q-text" id="q-text"></div>
+          <div class="options-grid" id="options-grid"></div>
+          <div class="explanation-box" id="explanation-box"></div>
+        </div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Наступне питання →</button>
+      </div>
+    </div>
+
+    <!-- FLASHCARD MODE -->
+    <div id="flashcard-mode-content" style="display:none">
+      <div id="fc-loading" class="loading-box">
+        <div class="spinner"></div>
+        <div class="loading-text">Готую картки...</div>
+      </div>
+      <div id="fc-content" style="display:none">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="flashcard-front" id="fc-front">
+            <div class="card-q-label">Питання</div>
+            <div class="card-q-text" id="fc-q-text"></div>
+          </div>
+          <div class="flashcard-back" id="fc-back">
+            <div class="card-q-label" style="color:var(--green)">Відповідь</div>
+            <div class="card-a-text" id="fc-a-text"></div>
+          </div>
+          <div class="flip-hint">👆 Натисніть, щоб перевернути</div>
+        </div>
+        <div class="fc-actions" id="fc-actions" style="display:none">
+          <button class="fc-btn fc-dontknow" onclick="fcAnswer(false)">😅 Не знав</button>
+          <button class="fc-btn fc-know" onclick="fcAnswer(true)">✅ Знав</button>
+        </div>
+        <div class="stats-bar" style="margin-top:8px">
+          <div class="stat-pill"><span class="val" id="fc-current" style="color:var(--accent)">0</span><span class="lbl">Картка</span></div>
+          <div class="stat-pill correct"><span class="val" id="fc-known">0</span><span class="lbl">Знаю</span></div>
+          <div class="stat-pill wrong"><span class="val" id="fc-unknown">0</span><span class="lbl">Вчу</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMELINE MODE -->
+    <div id="timeline-mode-content" style="display:none">
+      <div id="tl-loading" class="loading-box">
+        <div class="spinner"></div>
+        <div class="loading-text">Будую хронологію...</div>
+      </div>
+      <div id="tl-content" style="display:none">
+        <div class="timeline-wrap" id="timeline-wrap"></div>
+        <button class="start-btn" onclick="nextTimelineTopic()" style="margin-top:12px">Наступна тема →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="screen-result">
+    <div class="result-card">
+      <div class="result-emoji" id="res-emoji">🏆</div>
+      <div class="result-title" id="res-title">Молодець!</div>
+      <div class="result-sub" id="res-sub"></div>
+      <div class="result-score-big" id="res-score">0</div>
+      <div class="result-score-label">балів за сесію</div>
+      <div class="stats-bar" style="margin-bottom:24px">
+        <div class="stat-pill correct"><span class="val" id="res-correct">0</span><span class="lbl">Вірно</span></div>
+        <div class="stat-pill wrong"><span class="val" id="res-wrong">0</span><span class="lbl">Невірно</span></div>
+        <div class="stat-pill streak"><span class="val" id="res-streak">0</span><span class="lbl">Серія</span></div>
+      </div>
+      <div class="result-actions">
+        <button class="result-actions btn-retry" onclick="startSession()">🔄 Ще раз</button>
+        <button class="result-actions btn-home" onclick="quitToHome()">🏠 Меню</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== DATA =====
+const TOPICS = [{"num":2,"title":"Тема 2. СТАРОДАВНЯ ІСТОРІЯ УКРАЇНИ","content":"\nTURBO-довідка\nЦей період охоплює найдавніші часи існування людини на\nтериторії України, починаючи з палеоліту (приблизно 1 млн\nроків тому). Стоянки, такі як Королеве (Закарпаття) і Мізин\n(Чернігівщина), демонструють розвиток перших спільнот\nмисливців, рибалок і збирачів.\nУ мезоліті (X–VII тис. до н.е.) люди освоїли лук і стріли, що\nсуттєво вплинуло на зростання продуктивності праці\nмисливців, приручили собаку. Неоліт (VI–IV тис. до н.е.)\nознаменувався переходом до відтворювального господарства:\nз'явилося землеробство, скотарство, ткацтво та гончарство.\nУ період енеоліту найяскравішою археологічною культурою\nстала трипільська, що відома великими поселеннями,\nкерамічними виробами й орнаментами.\nУ добу раннього заліза на території України з'явилися різні\nкочові племена: кіммерійці, скіфи, сармати. Скіфи, зокрема,\nзалишили кургани з розкішними золотими скарбами (Товста\nМогила, Солоха), а сармати відзначитись нападами на\nпридунайські провінціі Римської імперії.\nУ період Великого переселення народів сформувалися\nслов'янські об'єднання: анти, венеди та склавини. Вони заклали\nоснову для формування етнічної спільноти, яка згодом\nстворила першу державу на цих землях після великого\nрозселення словʼян у V-VII ст.\n\nОсновні дати\nПочаток IV– середина ІІІ тис. до н. е. — розселення племен\nтрипільської й середньостогівської археологічних культур.\nVIII- VI cт. до н.е. — Велика грецька колонізація.\nV-VII ст. — Велике розселення слов'ян.\n\nОсновні терміни\nПалеоліт — давня кам'яна доба, найдавні"},{"num":3,"title":"Тема 3. РУСЬ-УКРАЇНА (КИЇВСЬКА ДЕРЖАВА)","content":"\n\nTURBO-довідка\nРусь виникла наприкінці IX ст., коли князь Олег об'єднав\nпівнічні та південні землі східних слов'ян і проголосив Київ\nстолицею. Основою економіки було землеробство, торгівля,\nремесла та данина, яку збирали з підкорених племен. За князя\nІгоря Русь активно централізувалася, княгиня Ольга\nреформувала систему збору данини, а Святослав розширив\nкордони держави.\n\nУ 988 р. князь Володимир Великий охрестив Русь, що стало\nключовим етапом у розвитку культури, освіти та міжнародного\nавторитету. Його син, Ярослав Мудрий (1019–1054 рр.), укріпив\nдержаву: створив писане право (\"Руську правду\"), розвивав\nосвіту й дипломатичні зв'язки з Європою. Проте після його\nсмерті держава почала розпадатися на окремі князівства через\nпостійні міжусобні війни, що на певний час вдалося\nпризупинити Володимиру Мономаху.\n\nОсновні дати\n860 р. — похід Аскольда на Константинополь.\n882 р. — об'єднання руських земель Олегом.\n988 р. — запровадження християнства.\n1019-1054 рр. — князювання Ярослава Мудрого.\n1036 р. — розгром печенігів.\n1097 р. — Любецький з'їзд.\n1113 р. — «Повість минулих літ».\n1187 р. — перша згадка «Україна»."},{"num":4,"title":"Тема 4. КОРОЛІВСТВО РУСЬ. МОНГОЛЬСЬКА НАВАЛА","content":"\nTURBO-довідка\nПісля занепаду Русі у XII ст. на західних землях утворилося\nГалицько-Волинське князівство. Його створив Роман\nМстиславич, який об'єднав Галичину та Волинь у 1199 р.\nДанило Романович продовжував боротьбу проти бояр.\nМонголо-татарська навала 1237–1241 рр. завдала непоправних\nвтрат. У 1253 р. Данило отримав корону від Папи Римського,\nставши першим королем Русі.\n\nОсновні дати\n1199 р. — утворення Галицько-Волинської держави.\n1223 р. — битва біля р. Калка.\n1238-1264 рр. — правління Данила Романовича.\n1240 р. — захоплення Києва монголами.\n1253 р. — коронування Данила Романовича."},{"num":5,"title":"Тема 5. РУСЬКІ КНЯЗІВСТВА У СКЛАДІ ІНОЗЕМНИХ ДЕРЖАВ","content":"\nTURBO-довідка\nПісля занепаду Галицько-Волинської держави більшість\nукраїнських земель увійшли до складу Великого князівства\nЛитовського. Литовські князі проводили політику 'старого не\nламаємо, нового не будуємо'.\nКревська унія 1385 р. спричинила зближення Литви з Польщею.\nСаме в цей період формується українське козацтво, а на\nуламках Золотої Орди з'явилося Кримське ханство.\n\nОсновні дати\n1362 р. — битва на річці Сині Води.\n1385 р. — Кревська унія.\n1449 р. — утворення незалежного Кримського ханства.\n1489 р. — перша згадка про козаків."},{"num":6,"title":"Тема 6. УКРАЇНСЬКІ ЗЕМЛІ У СКЛАДІ РЕЧІ ПОСПОЛИТОЇ (XVI ст.)","content":"\nTURBO-довідка\nУ 1569 р. утворилася Річ Посполита (Люблінська унія).\nТриває активна полонізація та окатоличення населення.\nБуло офіційно запроваджено кріпацтво. Укладено Берестейську\nунію — греко-католицька церква.\nУсередині XVI ст. створена перша Запорізька Січ.\nСтворено Острозьку академію — перший вищий навчальний\nзаклад на українських землях.\n\nОсновні дати\n1556 р. — перша Запорізька Січ.\n1569 р. — Люблінська унія.\n1596 р. — Берестейська унія."},{"num":7,"title":"Тема 7. УКРАЇНСЬКІ ЗЕМЛІ У СКЛАДІ РЕЧІ ПОСПОЛИТОЇ (XVII ст.)","content":"\nTURBO-довідка\nПетро Конашевич-Сагайдачний здійснював козацькі морські\nпоходи проти Османської імперії. Хотинська битва 1621 р.\nдозволила відновити православну церковну ієрархію.\n\nОсновні дати\n1618 р. — похід Сагайдачного на Москву.\n1621 р. — Хотинська битва.\n1632 р. — Києво-Могилянський колегіум.\n1637-1638 рр. — повстання Павла Бута, Дмитра Гуні, Якова Острянина."},{"num":8,"title":"Тема 8. НАЦІОНАЛЬНО-ВИЗВОЛЬНА ВІЙНА (XVII ст.)","content":"\nTURBO-довідка\nНаціонально-визвольна війна під проводом Богдана Хмельницького.\nБуло створено козацьку державу — Військо Запорозьке.\n\nОсновні дати\n1648 р. — битва на Жовтих Водах, Корсунська битва, Пилявці.\n1649 р. — Зборівська битва і договір.\n1651 р. — битва під Берестечком, Білоцерківський договір.\n1652 р. — Батозька битва.\n1653 р. — Жванецька облога.\n1654 р. — Переяславська рада."},{"num":9,"title":"Тема 9. КОЗАЦЬКА УКРАЇНА У 50-80 РР. XVII СТ.","content":"\nTURBO-довідка\nПо смерті Хмельницького Гетьманщину поділили на\nПравобережну та Лівобережну. Цей період — Руїна.\n\nОсновні дати\n1658 р. — Гадяцький договір.\n1659 р. — Конотопська битва.\n1667 р. — Андрусівське перемир'я.\n1686 р. — Вічний мир між московським царством та Річчю Посполитою."},{"num":10,"title":"Тема 10. УКРАЇНСЬКІ ЗЕМЛІ НАПРИКІНЦІ XVII – ПЕРШІЙ ПОЛОВИНІ XVIII ст.","content":"\nTURBO-довідка\nГетьман Іван Мазепа (1687-1709). Під час Північної війни Мазепа\nперейшов на бік шведів. Петро І знищив Батурин і Чортомлицьку Січ.\nКонституція Пилипа Орлика 1710 р. — перша конституція у світі.\n\nОсновні дати\n1708 р. — україно-шведський союз, руйнування Батурина.\n1709 р. — Полтавська битва, знищення Чортомлицької Січі.\n1710 р. — Конституція Пилипа Орлика."},{"num":11,"title":"Тема 11. УКРАЇНСЬКІ ЗЕМЛІ У ДРУГІЙ ПОЛОВИНІ XVIII ст.","content":"\nTURBO-довідка\nОстанній гетьман — Кирило Розумовський.\nКатерина ІІ ліквідувала гетьманство і Запорізьку Січ.\n\nОсновні дати\n1764 р. — ліквідація гетьманства.\n1768 р. — Коліївщина.\n1775 р. — ліквідація Запорізької Січі.\n1783 р. — закріпачення селян Лівобережної України."},{"num":12,"title":"Тема 12. УКРАЇНСЬКІ ЗЕМЛІ У СКЛАДІ РОСІЙСЬКОЇ ІМПЕРІЇ (кін. XVIII – поч. ХІХ ст.)","content":"\nTURBO-довідка\nКирило-Мефодіївське братство — перша громадська організація.\nТарас Шевченко — «Кобзар» 1840 р.\n\nОсновні дати\n1798 р. — видання «Енеїди» Котляревського.\n1840 р. — перше видання «Кобзаря».\n1846-1847 рр. — Кирило-Мефодіївське братство."},{"num":13,"title":"Тема 13. УКРАЇНСЬКІ ЗЕМЛІ У СКЛАДІ АВСТРІЙСЬКОЇ ІМПЕРІЇ (кін. XVIII – поч. ХІХ ст.)","content":"\nTURBO-довідка\nДіяльність товариства греко-католицьких священників у Перемишлі та «Руської трійці» у Львові.\nГоловна руська рада 1848 р.\n\nОсновні дати\n1833-1837 рр. — «Руська трійця».\n1837 р. — «Русалка Дністрова».\n1848 р. — Головна Руська Рада."},{"num":14,"title":"Тема 14. КУЛЬТУРА УКРАЇНИ КІНЦЯ XVIII – ПЕРШОЇ ПОЛОВИНИ XIX ст.","content":"\nТURBO-довідка\nПеріод національного відродження.\n\nОсновні дати\n1805 р. — Харківський університет.\n1834 р. — Київський університет."},{"num":15,"title":"Тема 15. УКРАЇНСЬКІ ЗЕМЛІ У СКЛАДІ РОСІЙСЬКОЇ ІМПЕРІЇ (ІІ пол. ХІХ ст.)","content":"\nTURBO-довідка\nВалуєвський циркуляр 1863 р. та Емський указ 1876 р. обмежували українську мову.\n\nОсновні дати\n1861 р. — скасування кріпацтва.\n1863 р. — Валуєвський циркуляр.\n1876 р. — Емський указ."},{"num":16,"title":"Тема 16. УКРАЇНСЬКІ ЗЕМЛІ У СКЛАДІ АВСТРО-УГОРЩИНИ (ІІ пол. ХІХ ст.)","content":"\nТURBO-довідка\nСтворено «Просвіту», Наукове товариство ім. Шевченка.\nПолітичні партії: РУРП, УНДП, УСДП.\n\nОсновні дати\n1868 р. — «Просвіта» у Львові.\n1890 р. — РУРП.\n1899 р. — УСДП та УНДП."},{"num":17,"title":"Тема 17. КУЛЬТУРА УКРАЇНИ У ДРУГІЙ ПОЛОВИНІ ХІХ ст.","content":"\nТURBO-довідка\nІлля Мечников, Іван Пулюй, Леся Українка, Марко Кропивницький.\n\nОсновні дати\n1865 р. — Новоросійський університет в Одесі.\n1875 р. — Чернівецький університет."},{"num":18,"title":"Тема 18. УКРАЇНСЬКІ ЗЕМЛІ У СКЛАДІ РОСІЙСЬКОЇ ІМПЕРІЇ (1900-1914)","content":"\nТURBO-довідка\nРеволюція 1905-1907 рр. Столипінська аграрна реформа.\nПерша українська партія — РУП (1900).\n\nОсновні дати\n1900 р. — РУП.\n1905 р. — перша «Просвіта» на Наддніпрянщині."},{"num":19,"title":"Тема 19. УКРАЇНСЬКІ ЗЕМЛІ У СКЛАДІ АВСТРО-УГОРЩИНИ (1900-1914)","content":"\nТURBO-довідка\nАндрей Шептицький — митрополит УГКЦ (1900).\n1907 р. — загальне виборче право для чоловіків."},{"num":20,"title":"Тема 20. УКРАЇНА В РОКИ ПЕРШОЇ СВІТОВОЇ ВІЙНИ","content":"\nТURBO-довідка\nУкраїнці воювали по обидва боки — в складі армій Антанти та Троїстого союзу.\nУтворено Головну українську раду та Союз визволення України.\n\nОсновні дати\n1 серпня 1914 р. — початок Першої світової.\nСерпень 1914 р. — Галицька битва.\n1916 р. — Брусиловський прорив."},{"num":21,"title":"Тема 21. ПОЧАТОК УКРАЇНСЬКОЇ РЕВОЛЮЦІЇ","content":"\nТURBO-довідка\nУкраїнська Центральна Рада (УЦР), Чотири Універсали.\nЧетвертим Універсалом УНР проголосила незалежність.\n\nОсновні дати\nБерезень 1917 р. — утворення УЦР.\nЧервень 1917 р. — І Універсал.\nГрудень 1917 р. — ІІІ Універсал, УНР.\nСічень 1918 р. — IV Універсал, незалежність."},{"num":22,"title":"Тема 22. РОЗГОРТАННЯ УКРАЇНСЬКОЇ РЕВОЛЮЦІЇ","content":"\nТURBO-довідка\nГетьман Павло Скоропадський — Українська Держава (1918).\nДиректорія скинула Скоропадського. ЗУНР і Акт Злуки.\n\nОсновні дати\nКвітень 1918 р. — гетьманат Скоропадського.\nЛистопад 1918 р. — ЗУНР.\nСічень 1919 р. — Акт Злуки."},{"num":23,"title":"Тема 23. ВСТАНОВЛЕННЯ КОМУНІСТИЧНОГО РЕЖИМУ","content":"\nТURBO-довідка\nНЕП, коренізація. Голод 1921-1923 рр.\n\nОсновні дати\n1921-1923 рр. — масовий голод.\n1922 р. — УСРР входить до СРСР.\n1923 р. — коренізація."},{"num":24,"title":"Тема 24. УТВЕРДЖЕННЯ БІЛЬШОВИЦЬКОГО ТОТАЛІТАРИЗМУ","content":"\nТURBO-довідка\nСталін, форсована індустріалізація, Голодомор 1932-1933 рр.\nРозстріляне відродження.\n\nОсновні дати\n1929 р. — початок колективізації.\n1932-1933 рр. — Голодомор.\n1937-1938 рр. — «Великий терор»."},{"num":25,"title":"Тема 25. ЗАХІДНОУКРАЇНСЬКІ ЗЕМЛІ У МІЖВОЄННИЙ ПЕРІОД","content":"\nТURBO-довідка\nГаличина — у Польщі, Буковина — у Румунії, Закарпаття — у Чехословаччині.\nОУН, пацифікація. Карпатська Україна 1939 р.\n\nОсновні дати\n1929 р. — створення ОУН.\n1939 р. — проголошення Карпатської України."},{"num":26,"title":"Тема 26. УКРАЇНА У ДРУГІЙ СВІТОВІЙ ВІЙНІ","content":"\nТURBO-довідка\n22 червня 1941 р. — напад Німеччини на СРСР. «Новий порядок».\nОУН-УПА. 28 жовтня 1944 р. — повне звільнення України.\n\nОсновні дати\n23 серпня 1939 р. — пакт Молотова-Ріббентропа.\n22 червня 1941 р. — початок радянсько-нацистської війни.\n28 жовтня 1944 р. — звільнення України."},{"num":27,"title":"Тема 27. УКРАЇНА У ПЕРШІ ПОВОЄННІ РОКИ","content":"\nТURBO-довідка\nГолод 1946-1947 рр. Операція «Вісла». Ліквідація УГКЦ 1946 р.\n\nОсновні дати\n1945 р. — Україна — співзасновниця ООН.\n1946 р. — ліквідація УГКЦ.\n1946-1947 рр. — голод."},{"num":28,"title":"Тема 28. УКРАЇНА В УМОВАХ ДЕСТАЛІНІЗАЦІЇ","content":"\nТURBO-довідка\nМикита Хрущов, «відлига». ХХ з'їзд 1956 р. Шістдесятники. Дисидентський рух.\n\nОсновні дати\n1954 р. — Крим до УРСР.\n1956 р. — ХХ з'їзд КПРС."},{"num":29,"title":"Тема 29. УКРАЇНА В ПЕРІОД КРИЗИ РАДЯНСЬКОЇ СИСТЕМИ","content":"\nТURBO-довідка\nЕпоха «застою». Леонід Брежнєв. Арешти дисидентів 1965 і 1972 рр.\n\nОсновні дати\n1965 р. — перша хвиля арештів дисидентів.\n1972 р. — друга хвиля арештів.\n1976 р. — Українська гельсінська група."},{"num":30,"title":"Тема 30. ВІДНОВЛЕННЯ НЕЗАЛЕЖНОСТІ УКРАЇНИ","content":"\nТURBO-довідка\nПеребудова 1985 р. Чорнобиль 1986 р. Революція на граніті. Незалежність 24 серпня 1991 р.\n\nОсновні дати\n1986 р. — Чорнобильська катастрофа.\n16 липня 1990 р. — Декларація про суверенітет.\n24 серпня 1991 р. — незалежність України.\n1 грудня 1991 р. — референдум."},{"num":31,"title":"Тема 31. СТАНОВЛЕННЯ УКРАЇНИ ЯК НЕЗАЛЕЖНОЇ ДЕРЖАВИ","content":"\nТURBO-довідка\nПерший президент — Леонід Кравчук. Другий — Леонід Кучма.\nКонституція 1996 р. Гривня. Помаранчева революція 2004 р.\n\nОсновні дати\n1996 р. — Конституція України.\n1996 р. — гривня."},{"num":32,"title":"Тема 32. ТВОРЕННЯ НОВОЇ УКРАЇНИ","content":"\nТURBO-довідка\nВіктор Ющенко. Революція Гідності 2013-2014. Петро Порошенко.\nРосійська агресія — Крим і Донбас 2014. Повномасштабне вторгнення 2022 р.\n\nОсновні дати\n2014 р. — Революція Гідності.\n2022 р. — повномасштабне вторгнення рф."}];
+
+// ===== STATE =====
+let selectedTopics = new Set();
+let currentMode = 'quiz';
+let sessionTopics = [];
+let currentTopicIdx = 0;
+let currentQuestions = [];
+let currentQIdx = 0;
+let sessionScore = 0;
+let sessionCorrect = 0;
+let sessionWrong = 0;
+let currentStreak = 0;
+let bestStreak = 0;
+let totalScore = 0;
+let totalCorrect = 0;
+let totalWrong = 0;
+let allTimeBestStreak = 0;
+let flashcards = [];
+let fcIdx = 0;
+let fcKnown = 0;
+let fcUnknown = 0;
+let fcFlipped = false;
+let tlTopicQueue = [];
+let tlTopicIdx = 0;
+
+// ===== INIT =====
+function init() {
+  const grid = document.getElementById('topic-grid');
+  TOPICS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'topic-btn';
+    btn.dataset.num = t.num;
+    btn.innerHTML = `<span class="num">ТЕМА ${t.num}</span><span class="title-text">${t.title.replace(`Тема ${t.num}. `, '')}</span>`;
+    btn.onclick = () => toggleTopic(t.num, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function toggleTopic(num, btn) {
+  if (selectedTopics.has(num)) {
+    selectedTopics.delete(num);
+    btn.classList.remove('selected');
+  } else {
+    selectedTopics.add(num);
+    btn.classList.add('selected');
+  }
+  updateStartBtn();
+}
+
+function selectAllTopics() {
+  document.querySelectorAll('.topic-btn').forEach(btn => {
+    selectedTopics.add(parseInt(btn.dataset.num));
+    btn.classList.add('selected');
+  });
+  updateStartBtn();
+}
+
+function clearTopics() {
+  selectedTopics.clear();
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('selected'));
+  updateStartBtn();
+}
+
+function updateStartBtn() {
+  document.getElementById('start-btn').disabled = selectedTopics.size === 0;
+}
+
+function selectMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-card').forEach(c => {
+    c.classList.toggle('active', c.dataset.mode === mode);
+  });
+}
+
+// ===== SESSION =====
+function startSession() {
+  if (selectedTopics.size === 0) return;
+  sessionTopics = TOPICS.filter(t => selectedTopics.has(t.num));
+  // shuffle
+  sessionTopics = sessionTopics.sort(() => Math.random() - 0.5);
+  currentTopicIdx = 0;
+  sessionScore = 0; sessionCorrect = 0; sessionWrong = 0;
+  currentStreak = 0; bestStreak = 0;
+
+  showScreen('quiz');
+
+  if (currentMode === 'quiz') {
+    startQuizMode();
+  } else if (currentMode === 'flashcard') {
+    startFlashcardMode();
+  } else if (currentMode === 'timeline') {
+    startTimelineMode();
+  }
+}
+
+function showScreen(name) {
+  ['home','quiz','result'].forEach(s => {
+    const el = document.getElementById(`screen-${s}`);
+    el.style.display = 'none';
+    el.classList.remove('active');
+  });
+  const target = document.getElementById(`screen-${name}`);
+  target.style.display = 'block';
+  target.classList.add('active');
+}
+
+// ===== QUIZ MODE =====
+function startQuizMode() {
+  document.getElementById('quiz-mode-content').style.display = 'block';
+  document.getElementById('flashcard-mode-content').style.display = 'none';
+  document.getElementById('timeline-mode-content').style.display = 'none';
+  loadNextQuizBatch();
+}
+
+async function loadNextQuizBatch() {
+  if (currentTopicIdx >= sessionTopics.length) {
+    showResult();
+    return;
+  }
+  const topic = sessionTopics[currentTopicIdx];
+  document.getElementById('q-topic-label').textContent = topic.title;
+  showLoading(true);
+  document.getElementById('question-area').style.display = 'none';
+  document.getElementById('error-box').classList.remove('show');
+
+  try {
+    const questions = await generateQuestions(topic);
+    currentQuestions = questions;
+    currentQIdx = 0;
+    showLoading(false);
+    renderQuestion();
+  } catch(e) {
+    showLoading(false);
+    const errBox = document.getElementById('error-box');
+    errBox.textContent = 'Помилка генерації. Спробую ще раз...';
+    errBox.classList.add('show');
+    setTimeout(() => loadNextQuizBatch(), 2000);
+  }
+}
+
+function showLoading(show) {
+  document.getElementById('loading-box').style.display = show ? 'block' : 'none';
+}
+
+async function generateQuestions(topic) {
+  const prompt = `Ти — викладач з підготовки до НМТ з Історії України. 
+Тема: "${topic.title}"
+Матеріал: "${topic.content}"
+
+Створи рівно 5 тестових питань у форматі НМТ на основі цього матеріалу. Питання повинні бути різноманітними: про дати, персоналії, події, терміни.
+
+Відповідай ТІЛЬКИ JSON-масивом без будь-якого тексту до чи після. Формат:
+[{"q":"Питання?","opts":["А) варіант","Б) варіант","В) варіант","Г) варіант"],"answer":0,"explain":"Коротке пояснення."}]
+
+де answer — індекс правильної відповіді (0-3). Обов'язково варіюй правильну відповідь (не завжди 0). Усі варіанти мають бути правдоподібними.`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1500,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+  if (!data.content || !data.content[0]) throw new Error('No content');
+  const text = data.content[0].text.trim();
+  // Extract JSON array robustly
+  const match = text.match(/\[[\s\S]*\]/);
+  if (!match) throw new Error('No JSON array found');
+  const parsed = JSON.parse(match[0]);
+  if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Not array');
+  return parsed;
+}
+
+function renderQuestion() {
+  if (currentQIdx >= currentQuestions.length) {
+    currentTopicIdx++;
+    loadNextQuizBatch();
+    return;
+  }
+
+  const total = sessionTopics.length * 5;
+  const done = currentTopicIdx * 5 + currentQIdx;
+  document.getElementById('progress-fill').style.width = `${(done/total)*100}%`;
+  document.getElementById('q-meta').textContent = `Питання ${done+1} / ${total}`;
+
+  const q = currentQuestions[currentQIdx];
+  document.getElementById('q-text').textContent = q.q;
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  const letters = ['А','Б','В','Г'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt.replace(/^[АБВГ]\)\s*/,'').replace(/^[A-D]\)\s*/,'')}`;
+    btn.onclick = () => selectAnswer(i, q.answer, q.explain);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('explanation-box').classList.remove('show');
+  document.getElementById('explanation-box').innerHTML = '';
+  document.getElementById('next-btn').classList.remove('show');
+  document.getElementById('question-area').style.display = 'block';
+  document.getElementById('question-area').classList.add('pop');
+  setTimeout(() => document.getElementById('question-area').classList.remove('pop'), 400);
+}
+
+function selectAnswer(chosen, correct, explain) {
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[correct].classList.add('correct');
+  const isCorrect = chosen === correct;
+  if (!isCorrect) btns[chosen].classList.add('wrong');
+
+  if (isCorrect) {
+    sessionCorrect++;
+    totalCorrect++;
+    currentStreak++;
+    if (currentStreak > bestStreak) bestStreak = currentStreak;
+    if (currentStreak > allTimeBestStreak) allTimeBestStreak = currentStreak;
+    const pts = 10 + (currentStreak > 1 ? Math.min(currentStreak - 1, 5) * 2 : 0);
+    sessionScore += pts;
+    totalScore += pts;
+  } else {
+    sessionWrong++;
+    totalWrong++;
+    currentStreak = 0;
+  }
+
+  updateStats();
+
+  const expBox = document.getElementById('explanation-box');
+  expBox.innerHTML = `<strong>${isCorrect ? '✅ Правильно!' : '❌ Невірно.'}</strong> ${explain}`;
+  expBox.classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQuestion() {
+  currentQIdx++;
+  renderQuestion();
+}
+
+function updateStats() {
+  document.getElementById('total-score').textContent = totalScore;
+  document.getElementById('total-correct').textContent = totalCorrect;
+  document.getElementById('total-wrong').textContent = totalWrong;
+  document.getElementById('best-streak').textContent = allTimeBestStreak;
+}
+
+// ===== FLASHCARD MODE =====
+async function startFlashcardMode() {
+  document.getElementById('quiz-mode-content').style.display = 'none';
+  document.getElementById('flashcard-mode-content').style.display = 'block';
+  document.getElementById('timeline-mode-content').style.display = 'none';
+  document.getElementById('fc-loading').style.display = 'block';
+  document.getElementById('fc-content').style.display = 'none';
+
+  try {
+    const allCards = [];
+    for (const topic of sessionTopics) {
+      const cards = await generateFlashcards(topic);
+      allCards.push(...cards);
+    }
+    flashcards = allCards.sort(() => Math.random() - 0.5);
+    fcIdx = 0; fcKnown = 0; fcUnknown = 0; fcFlipped = false;
+
+    document.getElementById('fc-loading').style.display = 'none';
+    document.getElementById('fc-content').style.display = 'block';
+    renderFlashcard();
+  } catch(e) {
+    document.getElementById('fc-loading').querySelector('.loading-text').textContent = 'Помилка. Спробуйте знову.';
+  }
+}
+
+async function generateFlashcards(topic) {
+  const prompt = `Тема: "${topic.title}"
+Матеріал: "${topic.content}"
+
+Створи 6 флеш-карток для підготовки до НМТ. Питання і відповідь мають бути короткими і чіткими.
+
+Відповідай ТІЛЬКИ JSON без будь-якого тексту. Формат:
+[{"q":"Коротке питання?","a":"Коротка відповідь."}]`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data = await response.json();
+  const text = data.content[0].text.trim();
+  const matchFC = text.match(/\[[\s\S]*\]/);
+  if (!matchFC) throw new Error('No JSON');
+  return JSON.parse(matchFC[0]);
+}
+
+function renderFlashcard() {
+  if (fcIdx >= flashcards.length) {
+    showResult();
+    return;
+  }
+  const card = flashcards[fcIdx];
+  document.getElementById('fc-q-text').textContent = card.q;
+  document.getElementById('fc-a-text').textContent = card.a;
+  document.getElementById('fc-front').classList.remove('hidden');
+  document.getElementById('fc-back').classList.remove('visible');
+  document.getElementById('fc-actions').style.display = 'none';
+  document.getElementById('fc-current').textContent = fcIdx + 1;
+  document.getElementById('fc-known').textContent = fcKnown;
+  document.getElementById('fc-unknown').textContent = fcUnknown;
+  fcFlipped = false;
+  const totalProg = (fcIdx / flashcards.length) * 100;
+  document.getElementById('progress-fill').style.width = totalProg + '%';
+}
+
+function flipCard() {
+  if (fcFlipped) return;
+  fcFlipped = true;
+  document.getElementById('fc-front').classList.add('hidden');
+  document.getElementById('fc-back').classList.add('visible');
+  document.getElementById('fc-actions').style.display = 'flex';
+}
+
+function fcAnswer(knew) {
+  if (knew) { fcKnown++; sessionScore += 5; totalScore += 5; sessionCorrect++; totalCorrect++; }
+  else { fcUnknown++; sessionWrong++; totalWrong++; }
+  fcIdx++;
+  updateStats();
+  renderFlashcard();
+}
+
+// ===== TIMELINE MODE =====
+async function startTimelineMode() {
+  document.getElementById('quiz-mode-content').style.display = 'none';
+  document.getElementById('flashcard-mode-content').style.display = 'none';
+  document.getElementById('timeline-mode-content').style.display = 'block';
+  document.getElementById('tl-loading').style.display = 'block';
+  document.getElementById('tl-content').style.display = 'none';
+  tlTopicQueue = [...sessionTopics];
+  tlTopicIdx = 0;
+  loadTimeline();
+}
+
+async function loadTimeline() {
+  if (tlTopicIdx >= tlTopicQueue.length) {
+    showResult();
+    return;
+  }
+  const topic = tlTopicQueue[tlTopicIdx];
+  document.getElementById('q-topic-label').textContent = topic.title;
+  document.getElementById('tl-loading').style.display = 'block';
+  document.getElementById('tl-content').style.display = 'none';
+
+  try {
+    const events = await generateTimeline(topic);
+    document.getElementById('tl-loading').style.display = 'none';
+    document.getElementById('tl-content').style.display = 'block';
+    const wrap = document.getElementById('timeline-wrap');
+    wrap.innerHTML = `<h3 style="font-family:'Unbounded',sans-serif;font-size:14px;color:var(--gold);margin-bottom:16px">${topic.title}</h3>`;
+    events.forEach(ev => {
+      const item = document.createElement('div');
+      item.className = 'tl-item pop';
+      item.innerHTML = `<div class="tl-year">${ev.date}</div><div class="tl-event">${ev.event}</div>`;
+      wrap.appendChild(item);
+    });
+    document.getElementById('progress-fill').style.width = `${((tlTopicIdx+1)/tlTopicQueue.length)*100}%`;
+  } catch(e) {
+    document.getElementById('tl-loading').querySelector('.loading-text').textContent = 'Помилка завантаження.';
+  }
+}
+
+async function generateTimeline(topic) {
+  const prompt = `Тема: "${topic.title}"
+Матеріал: "${topic.content}"
+
+Витягни всі ключові дати та події з матеріалу у вигляді хронологічної таблиці.
+
+Відповідай ТІЛЬКИ JSON. Формат:
+[{"date":"1648 р.","event":"Опис події"}]
+
+Максимум 12 подій. Тільки з матеріалу.`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data = await response.json();
+  const text = data.content[0].text.trim();
+  const matchTL = text.match(/\[[\s\S]*\]/);
+  if (!matchTL) throw new Error('No JSON');
+  return JSON.parse(matchTL[0]);
+}
+
+function nextTimelineTopic() {
+  tlTopicIdx++;
+  loadTimeline();
+}
+
+// ===== RESULT =====
+function showResult() {
+  showScreen('result');
+  const pct = sessionCorrect + sessionWrong > 0
+    ? Math.round(sessionCorrect / (sessionCorrect + sessionWrong) * 100)
+    : 0;
+
+  let emoji = '😬', title = 'Є над чим попрацювати', sub = 'Повторіть матеріал та спробуй ще!';
+  if (pct >= 90) { emoji='🏆'; title='Блискучий результат!'; sub='Ти готовий до НМТ!'; }
+  else if (pct >= 75) { emoji='🎉'; title='Молодець!'; sub='Дуже хороший результат. Ще трохи і відмінно!'; }
+  else if (pct >= 55) { emoji='📚'; title='Непогано!'; sub='Є потенціал. Повтори складні теми.'; }
+
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-sub').textContent = sub;
+  document.getElementById('res-score').textContent = sessionScore;
+  document.getElementById('res-correct').textContent = sessionCorrect;
+  document.getElementById('res-wrong').textContent = sessionWrong;
+  document.getElementById('res-streak').textContent = bestStreak;
+}
+
+function quitToHome() {
+  showScreen('home');
+  document.getElementById('loading-box').style.display = 'none';
+  document.getElementById('question-area').style.display = 'none';
+}
+
+init();
+</script>
+</body>
+</html>
